@@ -1,14 +1,29 @@
 export const storageKey = 'daylist.tasks.v1'
-export const blankTask = { title: '', notes: '', priority: 'normal', due: '' }
+export const blankTask = {
+  title: '',
+  notes: '',
+  priority: 'normal',
+  due: '',
+}
 
-const priorities = { high: 0, normal: 1, low: 2 }
+const priorities = {
+  high: 0,
+  normal: 1,
+  low: 2,
+}
 
 export function isValidTask(task) {
-  return task !== null && typeof task === 'object'
-    && typeof task.id === 'string' && typeof task.title === 'string'
-    && typeof task.notes === 'string' && typeof task.due === 'string'
+  return (
+    task !== null
+    && typeof task === 'object'
+    && typeof task.id === 'string'
+    && typeof task.title === 'string'
+    && typeof task.notes === 'string'
+    && typeof task.due === 'string'
     && Object.hasOwn(priorities, task.priority)
-    && typeof task.completed === 'boolean' && typeof task.created === 'number'
+    && typeof task.completed === 'boolean'
+    && typeof task.created === 'number'
+  )
 }
 
 export function parseTasks(value) {
@@ -22,7 +37,11 @@ export function parseTasks(value) {
 
 export function localDate(now = new Date()) {
   const pad = number => String(number).padStart(2, '0')
-  return [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-')
+  return [
+    now.getFullYear(),
+    pad(now.getMonth() + 1),
+    pad(now.getDate()),
+  ].join('-')
 }
 
 export function isOverdue(task, today = localDate()) {
@@ -48,14 +67,22 @@ export function getVisibleTasks(tasks, filter, query, sort, today = localDate())
       || (filter === 'overdue' && isOverdue(task, today))
     return matchesQuery && matchesFilter
   }).sort((a, b) => {
-    if (sort === 'due') return (a.due || '9999-99-99').localeCompare(b.due || '9999-99-99')
-    if (sort === 'priority') return priorities[a.priority] - priorities[b.priority]
+    if (sort === 'due') {
+      return (a.due || '9999-99-99').localeCompare(b.due || '9999-99-99')
+    }
+    if (sort === 'priority') {
+      return priorities[a.priority] - priorities[b.priority]
+    }
     return b.created - a.created
   })
 }
 
 export function formatDue(date) {
   return date
-    ? new Date(date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    ? new Date(date + 'T12:00:00').toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
     : 'No deadline'
 }

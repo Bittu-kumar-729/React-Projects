@@ -3,16 +3,27 @@ const forecast = 'https://api.open-meteo.com/v1/forecast'
 
 async function getJson(url, signal) {
   const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error('Weather service returned HTTP ' + response.status + '.')
+  if (!response.ok) {
+    throw new Error('Weather service returned HTTP ' + response.status + '.')
+  }
   return response.json()
 }
 
 export async function searchCities(query, signal) {
   const name = query.trim()
-  if (name.length < 2) return []
-  const params = new URLSearchParams({ name, count: '6', language: 'en', format: 'json' })
+  if (name.length < 2) {
+    return []
+  }
+  const params = new URLSearchParams({
+    name,
+    count: '6',
+    language: 'en',
+    format: 'json',
+  })
   const data = await getJson(geocoding + '?' + params, signal)
-  return (data.results || []).filter(place => Number.isFinite(place.latitude) && Number.isFinite(place.longitude))
+  return (data.results || []).filter(place =>
+    Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
+  )
 }
 
 export async function getForecast(place, signal) {
